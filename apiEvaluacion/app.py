@@ -153,6 +153,20 @@ def aprendices_powerbi():
         "Programa": programa,
         "Aprendices": datos
     })
+# 10.8. Cantidad de aprendices en VISUALIZACION DE DATOS USANDO POWER BI con estado Certificado
+@app.route("/api/powerbi/certificados/cantidad", methods=["GET"])
+def cantidad_certificados_powerbi():
+    programa = "VISUALIZACION DE DATOS USANDO POWER BI"
+    filtro = {
+        "PROGRAMA": exact_ci_regex(programa),
+        "ESTADO_APRENDIZ": exact_ci_regex("Certificado")
+    }
+    cantidad = aprendices.count_documents(filtro)
+    return jsonify({
+        "Programa": programa,
+        "Estado": "Certificado",
+        "CantidadAprendices": cantidad
+    })
 
 
     
