@@ -1,0 +1,49 @@
+import os
+import re
+from dotenv import load_dotenv
+import certifi
+from flask import Flask, jsonify
+from pymongo import MongoClient
+from pymongo.errors import PyMongoError
+
+load_dotenv()
+
+app = Flask(__name__)
+
+MONGODB_URI = os.getenv("MONGODB_URI")
+DB_NAME = os.getenv("DB_NAME", "CURSOS_CTPI_2026_ERIK")
+COLLECTION_NAME = os.getenv("COLLECTION_NAME", "APRENDICES_ALEGRIA")
+
+if not MONGODB_URI:
+    raise ValueError("Falta configurar MONGODB_URI en el archivo .env")
+
+client = MongoClient(
+    MONGODB_URI,
+    tlsCAFile=certifi.where(),
+    serverSelectionTimeoutMS=5000,
+)
+db = client[DB_NAME]
+aprendices = db[COLLECTION_NAME]
+
+
+def exact_ci_regex(value: str) -> dict:
+    """Coincidencia exacta insensible a mayúsculas/minúsculas."""
+    cleaned = str(value or "").strip()
+    return {"$regex": f"^{re.escape(cleaned)}$", "$options": "i"}
+
+
+@app.route("/api/cantidadAprendices", methods=["GET"])
+def cantidad_aprendices():
+    print("DB:", db.name, "| Colección:", aprendices.name)
+    cantidad = aprendices.count_documents({})
+    return jsonify({"CantidadAprendices": cantidad})
+
+
+if __name__ == "__main__":
+    try:
+        client.admin.command("ping")
+        print("Conexión a MongoDB exitosa.")
+    except PyMongoError as exc:
+        print(f"Advertencia: no se pudo verificar MongoDB al inicio: {exc}")
+
+    app.run(host="127.0.0.1", port=5000, debug=True)
