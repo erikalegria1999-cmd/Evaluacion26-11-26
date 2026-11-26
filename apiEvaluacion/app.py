@@ -48,7 +48,17 @@ def cantidad_por_nivel(nivel):
         "CantidadAprendices": cantidad,
         "Nivel de formación": nivel
     })
-
+# 10.3. Listado de programas únicos por nivel de formación
+@app.route("/api/programas/<nivel>", methods=["GET"])
+def programas_por_nivel(nivel):
+    filtro = {"NIVEL_DE_FORMACION": exact_ci_regex(nivel)}
+    programas = sorted([
+        p for p in aprendices.distinct("PROGRAMA", filtro) if p
+    ])
+    return jsonify({
+        "nivel de formación": nivel,
+        "programas": programas
+    })
 
 if __name__ == "__main__":
     try:
