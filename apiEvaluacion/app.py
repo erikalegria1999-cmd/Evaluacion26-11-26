@@ -167,6 +167,43 @@ def cantidad_certificados_powerbi():
         "Estado": "Certificado",
         "CantidadAprendices": cantidad
     })
+    
+# 10.9. Aprendices de una ficha 3312932 filtrados por estado del aprendiz
+@app.route("/api/porEstado/<ficha>/<estado>", methods=["GET"])
+def por_estado(ficha, estado):
+    filtro_ficha = {"$in": [ficha, int(ficha)]} if ficha.isdigit() else ficha
+    filtro = {
+        "FICHA": filtro_ficha,
+        "ESTADO_APRENDIZ": exact_ci_regex(estado)
+    }
+    proyeccion = {
+        "_id": 0,
+        "FICHA": 1,
+        "NOMBRE": 1,
+        "PROGRAMA": 1,
+        "PRIMER_APELLIDO": 1,
+        "SEGUNDO_APELLIDO": 1
+    }
+    datos = list(aprendices.find(filtro, proyeccion))
+    return jsonify({
+        "Aprendices": datos,
+        "Estado de los Aprendices": estado,
+        "Ficha": ficha
+    })
+    
+# 10.10. Programas únicos cuyo nivel de formación es COMPLEMENTARIA VIRTUAL
+@app.route("/api/programasComplementariaVirtual", methods=["GET"])
+def programas_complementaria_virtual():
+    nivel = "COMPLEMENTARIA VIRTUAL"
+    filtro = {"NIVEL_DE_FORMACION": exact_ci_regex(nivel)}
+    programas = sorted([
+        p for p in aprendices.distinct("PROGRAMA", filtro) if p
+    ])
+    return jsonify({
+        "nivel de formación": nivel,
+        "programas": programas
+    })
+
 
 
     
