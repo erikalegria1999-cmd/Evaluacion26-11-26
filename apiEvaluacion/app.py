@@ -78,7 +78,32 @@ def aprendices_certificados(programa):
         "Aprendices_Certificados": datos,
         "Programa": programa
     })
-    
+# 10.5. Cantidad N de aprendices por Ficha en estado ordenados por apellido
+@app.route("/api/porCertificar/<ficha>/<int:cantidad>", methods=["GET"])
+def por_certificar(ficha, cantidad):
+    filtro = {
+        "FICHA": ficha,
+        "ESTADO_APRENDIZ": exact_ci_regex("Por certificar")
+    }
+    if ficha.isdigit():
+        filtro["FICHA"] = {"$in": [ficha, int(ficha)]}
+    proyeccion = {
+        "_id": 0,
+        "FICHA": 1,
+        "PROGRAMA": 1,
+        "IDENTIFICACION": 1,
+        "NOMBRE": 1,
+        "PRIMER_APELLIDO": 1,
+        "SEGUNDO_APELLIDO": 1
+    }
+    datos = list(
+        aprendices.find(filtro, proyeccion)
+        .sort([("PRIMER_APELLIDO", -1), ("SEGUNDO_APELLIDO", -1)])
+        .limit(cantidad)
+    )
+    return jsonify({
+        "Cantidad de Aprendices por Certificar": datos
+    })
     
 
 if __name__ == "__main__":
