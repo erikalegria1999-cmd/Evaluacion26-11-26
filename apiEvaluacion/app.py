@@ -9,6 +9,7 @@ from pymongo.errors import PyMongoError
 load_dotenv()
 
 app = Flask(__name__)
+app.json.ensure_ascii = False
 
 MONGODB_URI = os.getenv("MONGODB_URI")
 DB_NAME = os.getenv("DB_NAME", "CURSOS_CTPI_2026_ERIK")
@@ -37,6 +38,16 @@ def cantidad_aprendices():
     print("DB:", db.name, "| Colección:", aprendices.name)
     cantidad = aprendices.count_documents({})
     return jsonify({"CantidadAprendices": cantidad})
+
+# 10.2. Cantidad de aprendices por nivel de formación
+@app.route("/api/cantidadAprendices/<nivel>", methods=["GET"])
+def cantidad_por_nivel(nivel):
+    filtro = {"NIVEL_DE_FORMACION": exact_ci_regex(nivel)}
+    cantidad = aprendices.count_documents(filtro)
+    return jsonify({
+        "CantidadAprendices": cantidad,
+        "Nivel de formación": nivel
+    })
 
 
 if __name__ == "__main__":
