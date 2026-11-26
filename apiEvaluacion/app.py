@@ -134,6 +134,26 @@ def terminada_por_unificacion(programa):
         "Estado_Ficha": "Terminada por unificación",
         "Aprendices": datos
     })
+    
+    # 10.7. Aprendices del programa VISUALIZACION DE DATOS POWER BI
+@app.route("/api/powerbi/aprendices", methods=["GET"])
+def aprendices_powerbi():
+    programa = "VISUALIZACION DE DATOS USANDO POWER BI"
+    filtro = {"PROGRAMA": exact_ci_regex(programa)}
+    proyeccion = {
+        "_id": 0,
+        "PROGRAMA": 1,
+        "FICHA": 1,
+        "NOMBRE": 1,
+        "PRIMER_APELLIDO": 1,
+        "SEGUNDO_APELLIDO": 1
+    }
+    datos = list(aprendices.find(filtro, proyeccion))
+    return jsonify({
+        "Programa": programa,
+        "Aprendices": datos
+    })
+
 
     
 
