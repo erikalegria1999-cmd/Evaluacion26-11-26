@@ -39,7 +39,7 @@ def cantidad_aprendices():
     cantidad = aprendices.count_documents({})
     return jsonify({"CantidadAprendices": cantidad})
 
-# 10.2. Cantidad de aprendices por nivel de formación
+# 10.2. Cantidad de aprendices por nivel de formacion
 @app.route("/api/cantidadAprendices/<nivel>", methods=["GET"])
 def cantidad_por_nivel(nivel):
     filtro = {"NIVEL_DE_FORMACION": exact_ci_regex(nivel)}
@@ -48,7 +48,7 @@ def cantidad_por_nivel(nivel):
         "CantidadAprendices": cantidad,
         "Nivel de formación": nivel
     })
-# 10.3. Listado de programas únicos por nivel de formación
+# 10.3. Listado de programas unicos por nivel de formacion
 @app.route("/api/programas/<nivel>", methods=["GET"])
 def programas_por_nivel(nivel):
     filtro = {"NIVEL_DE_FORMACION": exact_ci_regex(nivel)}
@@ -59,6 +59,27 @@ def programas_por_nivel(nivel):
         "nivel de formación": nivel,
         "programas": programas
     })
+# 10.4. Aprendices certificados por programa (sin _id)
+@app.route("/api/certificados/<programa>", methods=["GET"])
+def aprendices_certificados(programa): 
+    filtro = {
+        "PROGRAMA": exact_ci_regex(programa),
+        "ESTADO_APRENDIZ": exact_ci_regex("Certificado")
+    }
+    proyeccion = {
+        "_id": 0,
+        "FICHA": 1,
+        "NOMBRE": 1,
+        "PRIMER_APELLIDO": 1,
+        "SEGUNDO_APELLIDO": 1
+    }
+    datos = list(aprendices.find(filtro, proyeccion))
+    return jsonify({
+        "Aprendices_Certificados": datos,
+        "Programa": programa
+    })
+    
+    
 
 if __name__ == "__main__":
     try:
