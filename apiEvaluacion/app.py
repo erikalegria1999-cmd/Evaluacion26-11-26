@@ -104,6 +104,37 @@ def por_certificar(ficha, cantidad):
     return jsonify({
         "Cantidad de Aprendices por Certificar": datos
     })
+    # 10.6. Aprendices de un programa con estado de ficha 
+@app.route("/api/terminadaPorUnificacion/<programa>", methods=["GET"])
+def terminada_por_unificacion(programa):
+    programa_consulta = (
+        "ANALISIS Y DESARROLLO DE SOFTWARE."
+        if programa.strip().upper() == "ADSO"
+        else programa
+    )
+
+    print("Total programa:", aprendices.count_documents({"PROGRAMA": exact_ci_regex(programa_consulta)}))
+    print("Estados ficha en ese programa:", aprendices.distinct("ESTADO_FICHA", {"PROGRAMA": exact_ci_regex(programa_consulta)}))
+
+    filtro = {
+        "PROGRAMA": exact_ci_regex(programa_consulta),
+        "ESTADO_FICHA": exact_ci_regex("Terminada por unificación")
+    }
+    proyeccion = {
+        "_id": 0,
+        "FICHA": 1,
+        "NUMERO_DOCUMENTO": 1,
+        "NOMBRE": 1,
+        "PRIMER_APELLIDO": 1,
+        "SEGUNDO_APELLIDO": 1
+    }
+    datos = list(aprendices.find(filtro, proyeccion))
+    return jsonify({
+        "Programa": programa,
+        "Estado_Ficha": "Terminada por unificación",
+        "Aprendices": datos
+    })
+
     
 
 if __name__ == "__main__":
